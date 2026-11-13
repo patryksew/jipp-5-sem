@@ -43,7 +43,7 @@ Projekt dzieli się na komponenty realizowane w ramach naszego zadania oraz zewn
 1. **Czarna skrzynka (Micro:bit B + Arduino):**
    - Zestaw sprzętowy pośredniczący w transmisji danych:
      - **Micro:bit B:** odbiera pakiety radiowe od Micro:bita A i przekazuje dane po magistrali szeregowej (UART) do Arduino wraz z adresem `target_url` serwera.
-     - **Arduino (bramka Wi-Fi):** odbiera ramkę z UART i wysyła zapytanie HTTP `POST` bezpośrednio pod wskazany `target_url`, dołączając znacznik czasu (`timestamp`).
+     - **Arduino (bramka Wi-Fi):** odbiera ramkę z UART i wysyła zapytanie HTTP `POST` bezpośrednio pod wskazany `target_url`.
    - Komunikacja opiera się na zdefiniowanym kontrakcie radiowym i HTTP REST API.
 
 ---
@@ -58,7 +58,7 @@ Baza danych składa się z **jednej tabeli**:
 | `id` | `INTEGER` / `SERIAL` | Klucz główny (Primary Key, autoincrement) |
 | `player_id` | `VARCHAR(64)` | Identyfikator gracza (sprzętowy ID Micro:bita A) |
 | `score` | `INTEGER` | Zdobyty wynik punktowy |
-| `timestamp` | `TIMESTAMP` / `BIGINT` | Czas zarejestrowania wyniku przekazany przez czarną skrzynkę |
+| `timestamp` | `TIMESTAMP` (`datetime`) | Czas zarejestrowania wyniku nadawany automatycznie przez backend |
 
 ---
 
@@ -76,16 +76,15 @@ Komunikacja bezprzewodowa za pomocą modułu radiowego Micro:bit (MicroPython `r
   ```
 
 ### Krok 2: Czarna skrzynka $\to$ Backend FastAPI (HTTP REST API)
-Arduino wysyła wynik z gry pod wskazany `target_url`:
+Arduino wysyła wynik z gry pod wskazany `target_url` (znacznik czasu `timestamp` nadaje dopiero backend podczas zapisu):
 - **Metoda:** `POST`
 - **URL:** `target_url` (np. `http://192.168.1.100:8000/api/scores`)
 - **Format:** `application/json`
 - **Body:**
   ```json
   {
-    "player_id": "mb-a8f1",
-    "score": 150,
-    "timestamp": 1776363297
+    "id": "mb-a8f1",
+    "wynik": 150
   }
   ```
 - **Odpowiedź serwera (201 Created):**
@@ -106,13 +105,13 @@ Aplikacja frontendowa asynchronicznie pobiera dane rankingu:
       "rank": 1,
       "player_id": "mb-a8f1",
       "score": 150,
-      "timestamp": 1776363297
+      "timestamp": "2026-11-13T18:55:00Z"
     },
     {
       "rank": 2,
       "player_id": "mb-002c",
       "score": 120,
-      "timestamp": 1776363100
+      "timestamp": "2026-11-13T18:51:40Z"
     }
   ]
   ```
