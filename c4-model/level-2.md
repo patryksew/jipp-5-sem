@@ -11,8 +11,8 @@ Diagram kontenerów przedstawia architekturę techniczną wysokiego poziomu – 
 W naszym systemie zdefiniowano następujące kontenery:
 1. **Konsola Gry (Micro:bit A)** – aplikacja wbudowana (firmware MicroPython).
 2. **Frontend WWW** – strona internetowa z wynikami w przeglądarce.
-3. **Backend REST API** – w kontenerze Docker.
-4. **Baza Danych** – PostgreSQL w kontenerze Docker.
+3. **Backend REST API** – FastAPI + SQLModel na Vercel.
+4. **Baza Danych** – PostgreSQL na platformie Neon.
 
 Pomiędzy konsolą a backendem pośredniczy **Czarna Skrzynka** (Micro:bit B + Arduino).
 
@@ -34,9 +34,9 @@ flowchart TD
 
         SPA["Frontend WWW<br/><b>[Kontener: HTML5 / JavaScript Fetch]</b><br/><br/>Pobiera i prezentuje tabelę rankingu"]:::container
 
-        API["Backend REST API<br/><b>[Kontener: Python / FastAPI / SQLModel / Docker]</b><br/><br/>Obsługuje endpointy REST API, przetwarza wyniki<br/>oraz serwuje pliki statyczne frontendu"]:::container
+        API["Backend REST API<br/><b>[Kontener: Python / FastAPI / SQLModel / Vercel]</b><br/><br/>Obsługuje endpointy REST API, przetwarza wyniki<br/>oraz serwuje pliki statyczne frontendu"]:::container
 
-        DB[("Baza Danych<br/><b>[Kontener: PostgreSQL / Docker]</b><br/><br/>Trwały magazyn danych. Przechowuje wpisy<br/>rankingowe w tabeli scores")]:::db
+        DB[("Baza Danych<br/><b>[Kontener: PostgreSQL / Neon]</b><br/><br/>Trwały magazyn danych. Przechowuje wpisy<br/>rankingowe w tabeli scores")]:::db
     end
 
     %% Przepływ danych
@@ -73,13 +73,13 @@ flowchart TD
 * **Frontend WWW (Fetch API):**
   - **Odpowiedzialność:** Lekki interfejs użytkownika uruchamiany w przeglądarce internetowej gracza.
   - **Komunikacja:** Wysyła żądania `GET /api/leaderboard` do Backend API i wstawia dane do tabeli rankingu.
-* **Backend REST API [Python, FastAPI, SQLModel, Docker]:**
+* **Backend REST API [Python, FastAPI, SQLModel, Vercel]:**
   - **Odpowiedzialność:**
     - Udostępnienie endpointa `POST /api/scores` do zapisu nowego wyniku (`{id, wynik}`) nadesłanego przez bramkę sieciową, wraz z nadaniem aktualnego znacznika czasu (`timestamp`).
     - Udostępnienie endpointa `GET /api/leaderboard` zwracającego posortowany ranking wyników.
     - Serwowanie statycznych plików strony WWW (`index.html`, `app.js`).
-  - **Komunikacja:** Odbiera ruch HTTP od Czarnej Skrzynki, przeglądarki gracza (pliki statyczne) oraz Frontendu; komunikuje się z bazą danych przez protokół PostgreSQL (TCP port 5432).
-* **Baza Danych [PostgreSQL, Docker]:**
+  - **Komunikacja:** Odbiera ruch HTTP od Czarnej Skrzynki, przeglądarki gracza (pliki statyczne) oraz Frontendu; komunikuje się z bazą danych przez protokół PostgreSQL (SSL / TCP port 5432).
+* **Baza Danych [PostgreSQL, Neon]:**
   - **Odpowiedzialność:** Trwałe przechowywanie historii wyników w pojedynczej tabeli `scores` (`id`, `player_id`, `score`, `timestamp` jako `TIMESTAMP / datetime`).
   - **Komunikacja:** Połączenie TCP na domyślnym porcie 5432 z kontenerem Backend API.
 

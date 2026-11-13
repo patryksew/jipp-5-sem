@@ -25,7 +25,7 @@ flowchart TD
     PLAYER["Gracz<br/><b>[Osoba]</b><br/><br/>Przeglądarka internetowa gracza"]:::person
     BLACKBOX["Czarna Skrzynka<br/><b>[System Zewnętrzny: Micro:bit B + Arduino]</b>"]:::external
     SPA["Frontend WWW<br/><b>[Kontener: HTML5 / JS Fetch]</b>"]:::container
-    DB[("Baza Danych<br/><b>[Kontener: PostgreSQL]</b><br/>Tabela scores")]:::db
+    DB[("Baza Danych<br/><b>[Kontener: PostgreSQL / Neon]</b><br/>Tabela scores")]:::db
 
     subgraph BACKEND [" Kontener: Backend REST API (FastAPI) "]
         STATIC_SRV["Static Files Handler<br/><b>[Komponent: FastAPI StaticFiles]</b><br/><br/>Serwuje statyczne pliki aplikacji WWW<br/>(index.html, app.js)"]:::component
@@ -47,7 +47,7 @@ flowchart TD
     LEADERBOARD_EP -->|"Pobiera posortowane wyniki"| DB_CONN
 
     %% Relacja wyjściowa do DB
-    DB_CONN -->|"Wykonuje zapytania SQL<br/>[SQL / TCP 5432]"| DB
+    DB_CONN -->|"Wykonuje zapytania SQL<br/>[SQL / SSL / TCP 5432]"| DB
 
     style BACKEND fill:#1168bd0d,stroke:#1168bd,stroke-width:2px,stroke-dasharray: 4 4;
 
@@ -85,4 +85,4 @@ flowchart TD
     - Zarządzanie silnikiem (`create_engine` / `create_async_engine`) i sesjami **SQLModel** łączącymi się z bazą danych PostgreSQL.
     - Definicja modelu `Score` (`table=True`) mapowanego na tabelę `scores` (`id`, `player_id`, `score`, `timestamp` jako `datetime`).
     - Realizacja operacji CRUD z wykorzystaniem SQLModel (`session.add(...)` dla `POST /api/scores` oraz `session.exec(select(Score).order_by(Score.score.desc()).limit(limit))` dla `GET /api/leaderboard`).
-  - **Interakcja:** Łączy się przez sieć TCP (port 5432) z kontenerem bazy danych PostgreSQL.
+  - **Interakcja:** Łączy się przez sieć TCP (SSL, port 5432) z bazą danych PostgreSQL na platformie Neon.

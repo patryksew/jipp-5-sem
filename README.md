@@ -11,8 +11,8 @@ System opiera się na rozproszonym przepływie danych. Konsola gry (Micro:bit A)
 ```mermaid
 flowchart LR
     MBA["Micro:bit A\n(Konsola gry)\n[NASZ ZAKRES]"] -- "Radio (2.4 GHz)" --> BB["CZARNA SKRZYNKA\n(Micro:bit B + Arduino)"]
-    BB -- "HTTP / REST API (Wi-Fi)" --> API["Serwer Backend\n(FastAPI w Dockerze)\n[NASZ ZAKRES]"]
-    API <--> DB[("Baza Danych\n(PostgreSQL)\n[NASZ ZAKRES]")]
+    BB -- "HTTP / REST API (Wi-Fi)" --> API["Serwer Backend\n(FastAPI na Vercel)\n[NASZ ZAKRES]"]
+    API <--> DB[("Baza Danych\n(PostgreSQL / Neon)\n[NASZ ZAKRES]")]
     WEB["Przeglądarka Gracza\n(HTML + JS Fetch)\n[NASZ ZAKRES]"] -- "HTTP / REST API" --> API
 ```
 
@@ -29,11 +29,11 @@ Projekt dzieli się na komponenty realizowane w ramach naszego zadania oraz zewn
      - identyfikator gracza (`player_id`, np. sprzętowy ID Micro:bita A),
      - uzyskany wynik (`score`),
      - pełny adres docelowy API serwera (`target_url`, np. `http://192.168.1.100:8000/api/scores`).
-2. **Backend (FastAPI w kontenerze Docker):**
+2. **Backend (FastAPI + SQLModel na Vercel):**
    - Endpoint REST API do zapisu wyników dostarczanych przez czarną skrzynkę (`POST /api/scores`).
    - Endpoint REST API do pobierania rankingu graczy (`GET /api/leaderboard`).
    - Serwowanie statycznych plików aplikacji webowej.
-3. **Baza Danych (PostgreSQL):**
+3. **Baza Danych (PostgreSQL na Neon):**
    - Pojedyncza tabela `scores` do trwałego przechowywania wpisów rankingowych.
 4. **Frontend WWW (Aplikacja webowa):**
    - Prosty interfejs w czystym HTML + JavaScript (Fetch API).
