@@ -2,16 +2,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 import sys
 
-from fastapi import Depends, FastAPI, Query
+from fastapi import Depends, FastAPI, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session, select
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
-from db import get_session  # noqa: E402
+from db import get_engine, get_session  # noqa: E402
 from models import (  # noqa: E402
     LeaderboardEntry,
     Score,
@@ -36,8 +38,18 @@ def _as_utc(dt: datetime) -> datetime:
 
 
 @app.get("/api/health")
-def health_check() -> dict[str, str]:
-    """Prosty endpoint kontrolny do weryfikacji działania backendu."""
+def health_check(response: Response) -> dict[str, str]:
+    """Weryfikuje działanie backendu oraz połączenie z bazą danych."""
+    try:
+        engine = get_engine()
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except RuntimeError:
+        response.status_code = 503
+        return {"status": "error", "detail": "Database is not configured."}
+    except (SQLAlchemyError, OSError):
+        response.status_code = 503
+        return {"status": "error", "detail": "Database connection failed."}
     return {"status": "ok"}
 
 

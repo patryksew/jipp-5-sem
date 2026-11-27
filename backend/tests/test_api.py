@@ -38,6 +38,29 @@ def test_health_check(client: TestClient) -> None:
     assert response.json() == {"status": "ok"}
 
 
+def test_health_check_missing_database_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    response = TestClient(app).get("/api/health")
+    assert response.status_code == 503
+    assert response.json() == {
+        "status": "error",
+        "detail": "Database is not configured.",
+    }
+
+
+def test_health_check_unreachable_database(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(
+        "DATABASE_URL",
+        "postgresql://user:pass@127.0.0.1:1/nonexistent?connect_timeout=1",
+    )
+    response = TestClient(app).get("/api/health")
+    assert response.status_code == 503
+    assert response.json() == {
+        "status": "error",
+        "detail": "Database connection failed.",
+    }
+
+
 def test_create_score_and_leaderboard_ordering(client: TestClient) -> None:
     r1 = client.post("/api/scores", json={"id": "mb-002c", "wynik": 120})
     assert r1.status_code == 201
