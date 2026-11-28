@@ -108,3 +108,21 @@ def test_create_score_validation_errors(
 ) -> None:
     response = client.post("/api/scores", json=payload)
     assert response.status_code == 422
+
+
+def test_frontend_static_files_and_docs_accessible(client: TestClient) -> None:
+    index_response = client.get("/")
+    assert index_response.status_code == 200
+    assert "text/html" in index_response.headers["content-type"]
+    assert "/app.js" in index_response.text
+    assert 'id="score-form"' in index_response.text
+    assert "status-dot" not in index_response.text
+
+    js_response = client.get("/app.js")
+    assert js_response.status_code == 200
+    assert "/api/leaderboard" in js_response.text
+    assert "/api/scores" in js_response.text
+    assert "Zaktualizowano" not in js_response.text
+
+    docs_response = client.get("/docs")
+    assert docs_response.status_code == 200
